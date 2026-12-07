@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CSS Layout and Animation Guide</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Fira+Code:wght@400;500&display=swap">
+<style>
+:root{--bg:#f5f6fb;--card:#fff;--text:#1e2233;--muted:#5b6280;--accent:#f97316;--border:#e3e6f3;--code:#fff7ed;--codetx:#9a3412;--shadow:0 6px 22px rgba(30,34,51,.08);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e111c;--card:#171b2b;--text:#e6e8f5;--muted:#9a6b4c;--accent:#fb923c;--border:#fed7aa;--code:#fff7ed;--shadow:0 6px 22px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e111c;--card:#171b2b;--text:#e6e8f5;--muted:#9a6b4c;--accent:#fb923c;--border:#fed7aa;--code:#fff7ed;--shadow:0 6px 22px rgba(0,0,0,.4);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;line-height:1.65}
+header{background:linear-gradient(135deg,#f97316,#fb923c 70%,#fed7aa);color:#fff;padding:56px 24px 48px;text-align:center}
+header h1{margin:0 0 10px;font-size:clamp(28px,5vw,44px);font-weight:800;line-height:1.2}
+header p{margin:0 auto;max-width:620px;opacity:.95;font-size:18px}
+.container{max-width:900px;margin:0 auto;padding:28px 16px 40px;display:flex;flex-direction:column;gap:24px}
+section{background:var(--card);border:1px solid var(--border);border-left:6px solid var(--accent);border-radius:14px;padding:26px;box-shadow:var(--shadow)}
+section h2{margin:0 0 10px;font-size:24px}
+section p{margin:0 0 14px;color:var(--muted)}
+.num{display:inline-block;background:var(--accent);color:#fff;border-radius:8px;padding:0 10px;margin-right:10px;font-size:18px}
+.code-hint{background:var(--code);color:var(--codetx);font-family:'Fira Code',monospace;font-size:13.5px;line-height:2;letter-spacing:.02em;border-radius:10px;padding:20px 22px;margin:0 0 14px;overflow-x:auto;white-space:pre;tab-size:2}
+.demo-box{border:2px dashed var(--border);border-radius:10px;padding:16px;overflow-x:auto}
+.label{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
+.demo-box .b{background:#f97316;color:#fff;padding:12px 18px;border-radius:8px;font-weight:600}
+.demo-box .b.alt{background:#fb923c}.demo-box .b.third{background:#fed7aa;color:#1e2233}
+.mq-ctl{display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap;font-size:14px}
+.mq-ctl input{flex:1;min-width:160px}
+#mqf{display:block;border:2px solid var(--accent);border-radius:8px;background:#fff;height:210px;max-width:100%}
+.play{background:#fffaf5;color:#292524;border-radius:16px;padding:26px;border-left:6px solid #f97316}
+.play h2{margin:0 0 6px;color:#fff}
+.tabs,.presets,.pbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.play button{font:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;border:1px solid #fed7aa;background:#ffffff;color:#292524;padding:7px 12px}
+.play button:hover{border-color:#f97316}
+.play button.on{background:#f97316;color:#fffaf5;border-color:#f97316;font-weight:600}
+.task{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:14px 16px;font-size:15px}
+.task b{color:#f97316}
+.presets button{font-family:'Fira Code',monospace;font-size:12.5px}
+.editors{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ed label{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#9a6b4c;margin-bottom:4px}
+textarea{width:100%;height:260px;resize:vertical;background:#ffffff;color:#292524;border:1px solid #fed7aa;border-radius:8px;padding:16px;font-family:'Fira Code',monospace;font-size:13px;line-height:2;letter-spacing:.02em;tab-size:2;white-space:pre}
+#pv{width:100%;height:300px;border:1px solid #fed7aa;border-radius:8px;background:#fff;display:block;margin:0 auto}
+.play .res{background:#f97316;color:#ffffff;border-color:#f97316;font-weight:600}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 32px}
+
+.code-tools,.demo-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.code-tools button,.demo-controls button{font:inherit;font-size:12px;border:1px solid var(--border);border-radius:8px;padding:7px 11px;background:var(--card);color:var(--text);cursor:pointer}
+.demo-controls label{font-size:13px;font-weight:600;color:var(--muted)}
+.demo-controls select{padding:7px 9px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text)}
+.demo-controls input{accent-color:var(--accent)}
+.demo-controls output{font:600 12px 'Fira Code',monospace;color:var(--accent)}
+.play .editors textarea{line-height:2;min-height:260px}
+
+.align-lab{margin-top:18px;padding:18px;border:1px solid var(--border);border-radius:12px;background:var(--bg)}
+.align-controls{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.align-controls label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted);min-width:150px}
+.align-controls select{padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);font:inherit}
+.align-stage{height:220px;display:flex;gap:10px;padding:12px;border:2px dashed var(--border);border-radius:10px;background:var(--card)}
+.align-stage .align-item{display:flex;align-items:center;justify-content:center;min-width:52px;min-height:42px;padding:10px 14px;border-radius:8px;background:#f97316;color:white;font-weight:700}
+.align-stage .align-item:nth-child(2){background:#fb923c}
+.align-stage .align-item:nth-child(3){background:#fed7aa;color:#1e2233}
+.align-note{margin:10px 0 0;padding:12px;border-radius:8px;background:var(--card);font-size:14px;color:var(--text)}
+.align-values{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.align-values>div{padding:12px;border-radius:8px;background:var(--card)}
+.align-values code{font-family:'Fira Code',monospace;color:var(--accent)}
+@media(max-width:600px){.align-values{grid-template-columns:1fr}.align-stage{height:200px}}
+.play .status{font-size:12px;color:#9a6b4c}
+@media (max-width:640px){.editors{grid-template-columns:1fr}section{padding:18px}.code-hint{font-size:12px;padding:14px;line-height:1.9}}
+
+
+/* White + orange visual theme */
+:root{--bg:#fffaf5;--card:#ffffff;--text:#292524;--muted:#78716c;--accent:#f97316;--border:#fed7aa;--code:#fff7ed;--codetx:#9a3412;--shadow:0 6px 22px rgba(154,52,18,.08);color-scheme:light}
+body{background:#fffaf5!important;color:#292524!important}
+header{background:linear-gradient(135deg,#f97316,#fb923c 65%,#fdba74)!important;color:#fff!important}
+section{background:#fff!important;border-color:#fed7aa!important;border-left-color:#f97316!important}
+.num{background:#f97316!important;color:#fff!important}
+.code-hint{background:#fff7ed!important;color:#9a3412!important;border:1px solid #fed7aa}
+.demo-box{background:#fff!important;border-color:#fdba74!important}
+.demo-box .b,.align-stage .align-item{background:#f97316!important;color:#fff!important}
+.demo-box .b.alt,.align-stage .align-item:nth-child(2){background:#fb923c!important;color:#fff!important}
+.demo-box .b.third,.align-stage .align-item:nth-child(3){background:#fed7aa!important;color:#7c2d12!important}
+.play{background:#fff7ed!important;color:#292524!important;border:1px solid #fed7aa!important;border-left:6px solid #f97316!important}
+.play h2{color:#9a3412!important}
+.play button{background:#fff!important;color:#9a3412!important;border-color:#fdba74!important}
+.play button:hover,.play button.on{background:#f97316!important;color:#fff!important;border-color:#f97316!important}
+.task,.align-lab,.align-note,.align-values>div{background:#fff!important;color:#292524!important;border-color:#fed7aa!important}
+.task b,.align-values code,.demo-controls output{color:#ea580c!important}
+.ed label,.play .status{color:#9a6b4c!important}
+textarea{background:#fff!important;color:#292524!important;border-color:#fdba74!important}
+#pv,#mqf{background:#fff!important;border-color:#fdba74!important}
+.code-tools button,.demo-controls button,.demo-controls select,.align-controls select{background:#fff!important;color:#7c2d12!important;border-color:#fdba74!important}
+.demo-controls input{accent-color:#f97316!important}
+footer{color:#78716c!important}
+
+</style>
+</head>
+<body>
+<header>
+<h1>CSS Layout and Animation: Flexbox, Grid, Media Queries and Keyframes</h1>
+<p>An interactive guide to how they work and how to use them. Every example is live, and the playground at the end lets you practice.</p>
+</header>
+<main class="container" id="app"></main>
+
+<script>
+const S=[
+{t:'Flexbox: alignment and wrapping',p:'justify-content works along the main axis, align-items across it. Centering both ways is two lines. flex-wrap lets items move to the next line when space runs out.',
+c:`.center{display:flex;justify-content:center;\n  align-items:center;height:140px;background:#fff7ed}\n.between{display:flex;justify-content:space-between;\n  flex-wrap:wrap;gap:8px;margin-top:12px}`,
+h:`<div class="center"><div class="b">Centered</div></div><div class="between"><div class="b alt">A</div><div class="b alt">B</div><div class="b alt">C</div></div>`},
+{t:'Grid: rows and columns together',p:'Flexbox works in one dimension. Grid controls rows and columns at the same time. The fr unit shares the free space, so repeat(3, 1fr) gives three equal columns.',
+c:`.gallery{display:grid;\n  grid-template-columns:repeat(3,1fr);\n  gap:12px}`,
+h:`<div class="gallery"><div class="b">1</div><div class="b alt">2</div><div class="b third">3</div><div class="b alt">4</div><div class="b third">5</div><div class="b">6</div></div>`},
+{t:'Grid: areas and auto-fit',p:'grid-template-areas lets you draw the page layout with names. repeat(auto-fit, minmax(...)) creates columns that adapt to the available width, with no media query at all.',
+c:`.page{display:grid;gap:10px;\n  grid-template-columns:140px 1fr;\n  grid-template-areas:"head head" "side main"}\n.page .h{grid-area:head}\n.page .s{grid-area:side}\n.page .m{grid-area:main}\n.auto{display:grid;gap:10px;margin-top:14px;\n  grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}`,
+h:`<div class="page"><div class="b h">Header</div><div class="b alt s">Sidebar</div><div class="b third m">Main</div></div><div class="auto"><div class="b">A</div><div class="b alt">B</div><div class="b third">C</div><div class="b">D</div></div>`},
+{t:'Media Queries: styles that react to the screen',p:'A Media Query is a block of CSS that applies only when the screen matches a condition, such as its width. The HTML stays the same and the CSS changes by screen size. Drag the slider to resize the screen below.',
+c:`/* mobile-friendly HTML needs this tag: */\n<meta name="viewport"\n  content="width=device-width, initial-scale=1">\n\n.cards{display:grid;\n  grid-template-columns:repeat(3,1fr);gap:8px}\n@media (max-width:500px){\n  .cards{grid-template-columns:1fr}\n}`,mq:1},
+{t:'@keyframes: animation step by step',p:'@keyframes lets you describe a whole sequence (0%, 50%, 100%) and play it automatically with the animation property. Use infinite to loop it.',raw:1,
+c:`@keyframes anBounce{0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-38px)}}
+@keyframes anSpin{to{transform:rotate(360deg)}}
+@keyframes anPulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+.an-cube{width:48px;height:48px;border-radius:10px;background:#f97316}
+.an-cube.spin{background:#fb923c}
+.an-cube.play-bounce{animation:anBounce 1s ease-in-out infinite}
+.an-cube.play-spin{animation:anSpin 1.5s linear infinite}
+.an-show{border:0;border-radius:8px;padding:10px 16px;background:#f97316;color:#fff;font-weight:700;cursor:pointer}
+.an-show:hover{background:#c2410c}`,
+h:`<div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap"><div style="display:flex;gap:28px;align-items:center;min-height:100px;padding:8px 4px"><div class="an-cube" id="bounceCube"></div><div class="an-cube spin" id="spinCube"></div></div><button class="an-show" id="showAnimation">Show Animation</button></div>`},
+{t:'Animation properties and good practice',p:'The animation shorthand packs duration, timing-function, delay, iteration-count, direction and fill-mode. Use animation-delay to stagger items, and fill-mode both so items wait invisible before they start. Animate transform and opacity (cheap for the browser) instead of width, top or margin, and respect users who prefer less motion.',raw:1,
+c:`@keyframes anUp{from{opacity:0;transform:translateY(24px)}
+  to{opacity:1;transform:none}}
+.an-stg{display:flex;gap:12px}
+.an-stg div{flex:1;padding:18px;border-radius:10px;
+  background:#f97316;color:#fff;text-align:center;
+  animation:anUp .6s ease both}
+.an-stg div:nth-child(2){animation-delay:.2s}
+.an-stg div:nth-child(3){animation-delay:.4s}
+
+/* respect users who prefer less motion */
+@media (prefers-reduced-motion:reduce){
+  .an-stg div{animation:none}
+}`,
+h:`<div class="an-stg" id="stg"><div>One</div><div>Two</div><div>Three</div></div><button class="an-b" id="rp" style="margin-top:14px">Replay</button>`}
+];
+
+function prettyCSS(source){
+  return source.replace(/\r/g,'').trim()
+    .replace(/\s*\{\s*/g,' {\n  ')
+    .replace(/\s*;\s*/g,';\n  ')
+    .replace(/\s*\}\s*/g,'\n}\n\n')
+    .replace(/,\s*/g,', ')
+    .replace(/\n[ \t]*\n[ \t]*\n/g,'\n\n')
+    .split('\n').map(line=>line.trimEnd()).join('\n').trim();
+}
+function addCodeTools(pre){
+  const bar=document.createElement('div');bar.className='code-tools';
+  const copy=document.createElement('button');copy.textContent='Copy code';
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(pre.textContent);copy.textContent='Copied!';setTimeout(()=>copy.textContent='Copy code',1200)}catch(e){copy.textContent='Select code to copy'}};
+  const hide=document.createElement('button');hide.textContent='Show / hide code';
+  hide.onclick=()=>pre.hidden=!pre.hidden;
+  bar.append(copy,hide);pre.parentNode.insertBefore(bar,pre);
+}
+
+const app=document.getElementById('app');
+S.forEach((s,i)=>{
+ const el=document.createElement('section');
+ el.innerHTML=`<h2><span class="num">${i+1}</span>${s.t}</h2><p>${s.p}</p><p class="label">Code</p><pre class="code-hint"></pre><p class="label">Live preview</p><div class="demo-box d${i}"></div>`;
+ el.querySelector('pre').textContent=prettyCSS(s.c);addCodeTools(el.querySelector('pre'));
+ const box=el.querySelector('.demo-box');
+ if(s.mq){box.innerHTML=`<div class="mq-ctl"><label>Screen width: <b id="mqw">700</b>px</label><input type="range" id="mq" min="280" max="700" value="700"></div><iframe id="mqf" title="Media query demo"></iframe>`;}
+ else{box.innerHTML=s.raw?`<style>${s.c}</style>${s.h}`:`<style>.d${i}{${s.c.replace(/<meta[^>]*>[^>]*>/,'')}}</style>${s.h}`;}
+ app.appendChild(el);
+ if(i===1){
+  const lab=document.createElement('div');
+  lab.className='align-lab';
+  lab.innerHTML=`<h3 style="margin:0 0 6px">Try the alignment values</h3>
+   <p style="margin:0;color:var(--muted)">Change the direction and values. Watch how the items move.</p>
+   <div class="align-controls">
+    <label>flex-direction<select id="al-direction"><option value="row">row</option><option value="column">column</option></select></label>
+    <label>justify-content<select id="al-justify"><option>flex-start</option><option>center</option><option>flex-end</option><option>space-between</option><option>space-around</option><option>space-evenly</option></select></label>
+    <label>align-items<select id="al-align"><option>stretch</option><option>flex-start</option><option>center</option><option>flex-end</option><option>baseline</option></select></label>
+   </div>
+   <div class="label">Live preview</div>
+   <div class="align-stage" id="al-stage"><div class="align-item">A</div><div class="align-item">B</div><div class="align-item">C</div></div>
+   <div class="align-note" id="al-note"></div>
+   <div class="align-values">
+    <div><b>justify-content</b><p style="margin:5px 0 0">Controls the <strong>Main Axis</strong>: <code id="al-main">horizontal</code></p></div>
+    <div><b>align-items</b><p style="margin:5px 0 0">Controls the <strong>Cross Axis</strong>: <code id="al-cross">vertical</code></p></div>
+   </div>`;
+  el.appendChild(lab);
+  const dir=lab.querySelector('#al-direction'),just=lab.querySelector('#al-justify'),ali=lab.querySelector('#al-align'),stage=lab.querySelector('#al-stage'),note=lab.querySelector('#al-note');
+  const updateAlign=()=>{
+   stage.style.flexDirection=dir.value;stage.style.justifyContent=just.value;stage.style.alignItems=ali.value;
+   const row=dir.value==='row';
+   lab.querySelector('#al-main').textContent=row?'horizontal (left ↔ right)':'vertical (top ↕ bottom)';
+   lab.querySelector('#al-cross').textContent=row?'vertical (top ↕ bottom)':'horizontal (left ↔ right)';
+   note.innerHTML=`With <b>flex-direction: ${dir.value}</b>, <b>justify-content: ${just.value}</b> moves items along the ${row?'horizontal':'vertical'} Main Axis, while <b>align-items: ${ali.value}</b> aligns them on the ${row?'vertical':'horizontal'} Cross Axis.`;
+  };
+  [dir,just,ali].forEach(control=>control.addEventListener('change',updateAlign));
+  updateAlign();
+ }
+});
+document.getElementById('rp').onclick=()=>{const s=document.getElementById('stg');s.innerHTML=s.innerHTML};
+const showAnimationBtn=document.getElementById('showAnimation');
+showAnimationBtn.onclick=()=>{
+ const bounceCube=document.getElementById('bounceCube');
+ const spinCube=document.getElementById('spinCube');
+ bounceCube.classList.remove('play-bounce'); spinCube.classList.remove('play-spin');
+ void bounceCube.offsetWidth;
+ bounceCube.classList.add('play-bounce'); spinCube.classList.add('play-spin');
+};
+(function(){const f=document.getElementById('mqf'),r=document.getElementById('mq'),l=document.getElementById('mqw');
+ f.srcdoc=`<style>body{margin:8px;font-family:sans-serif}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.c{background:#f97316;color:#fff;padding:18px;border-radius:8px;text-align:center}@media (max-width:500px){.cards{grid-template-columns:1fr}.c{background:#fb923c}}</style><div class="cards"><div class="c">Card</div><div class="c">Card</div><div class="c">Card</div></div>`;
+ const u=()=>{f.style.width=r.value+'px';l.textContent=r.value};r.oninput=u;u();})();
+
+/* Playground */
+const T=[
+{n:'1. Center a card',d:'Make the orange card appear in the middle of the box. Hint: use <b>display: flex</b> and two alignment properties.',
+ h:`<div class="stage"><div class="card">Centered!</div></div>`,
+ c:`.stage{height:200px;background:#ffedd5}\n.card{padding:20px;background:#f97316;color:#fff;border-radius:8px}`,hint:'Try display: flex on .stage. Then use justify-content and align-items.'},
+{n:'2. Navbar and cards',d:'Put the logo on the left and the three links on the right. Hint: start by making the <b>nav</b> a flex container.',
+ h:`<nav><b>Logo</b><ul><li>Home</li><li>About</li><li>Contact</li></ul></nav>\n<div class="cards"><div class="c">One</div><div class="c">Two</div><div class="c">Three</div></div>`,
+ c:`nav{background:#1e2233;color:#fff;padding:12px 16px}\nul{list-style:none;margin:0;padding:0}\n.c{background:#fb923c;color:#fff;padding:18px}`,hint:'First arrange the nav with display: flex. Use space-between to separate the logo and links.'},
+{n:'3. Responsive gallery',d:'Arrange the six boxes in <b>3 equal columns</b>. Hint: use <b>display: grid</b> and <b>grid-template-columns</b>. (No media queries needed.)',
+ h:`<div class="gallery"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div></div>`,
+ c:`.gallery div{background:#f97316;color:#fff;padding:24px;text-align:center;border-radius:8px}`,hint:'Apply display: grid to .gallery. Then create three equal columns with repeat() and 1fr.'},
+{n:'4. Bounce animation',d:'Make the orange ball move up and down repeatedly. Hint: create <b>@keyframes</b> with a start, middle, and end, then use <b>animation</b>.',
+ h:`<div class="wrap"><div class="ball"></div></div>`,
+ c:`.wrap{height:170px;display:flex;align-items:flex-end;justify-content:center;background:#ffedd5;padding-bottom:10px}\n.ball{width:50px;height:50px;border-radius:50%;background:#f97316}`,hint:'In @keyframes, set the ball at its normal position, move it up halfway, then return it. Add animation to .ball.'}
+];
+const Y=document.createElement('section');Y.className='play';
+Y.innerHTML=`<h2>Hands-On Playground</h2><div style="color:#9a6b4c;font-size:14px">Edit the CSS to complete each small task. The preview updates as you type. Try it yourself, then use Reset to start again.</div>
+<div class="tabs" id="tabs"></div><div class="task" id="task"></div>
+<p class="hint" id="pre"></p>
+<div class="editors"><div class="ed"><label for="eh">HTML</label><textarea id="eh" spellcheck="false"></textarea></div><div class="ed"><label for="ec">CSS</label><textarea id="ec" spellcheck="false"></textarea></div></div>
+<div class="pbar"><button id="rs">Reset</button><button id="cp">Copy HTML + CSS</button><span class="status" id="editStatus">Live preview is ready</span><span style="flex:1"></span><span style="align-self:center;font-size:13px;color:#9a6b4c">Preview width:</span><button data-w="320">320</button><button data-w="600">600</button><button data-w="100%" class="on">Full</button></div>
+<iframe id="pv" title="Live preview"></iframe>`;
+app.appendChild(Y);
+const eh=Y.querySelector('#eh'),ec=Y.querySelector('#ec'),pv=Y.querySelector('#pv');let cur=0;
+const upd=()=>{pv.srcdoc=`<style>body{font-family:Inter,sans-serif;margin:12px}</style><style>${ec.value}</style>${eh.value}`};
+function load(i){cur=i;const t=T[i];eh.value=t.h;ec.value=prettyCSS(t.c);
+ Y.querySelectorAll('#tabs button').forEach((b,j)=>b.classList.toggle('on',j===i));
+ Y.querySelector('#task').innerHTML='<b>Task:</b> '+t.d;
+ const pr=Y.querySelector('#pre');pr.innerHTML='';
+ pr.textContent='Hint: '+t.hint;upd();}
+T.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t.n;b.onclick=()=>load(i);Y.querySelector('#tabs').appendChild(b)});
+eh.oninput=ec.oninput=()=>{upd();Y.querySelector('#editStatus').textContent='Preview updated';};
+Y.querySelector('#cp').onclick=async()=>{try{await navigator.clipboard.writeText('<!-- HTML -->\\n'+eh.value+'\\n\\n/* CSS */\\n'+ec.value);Y.querySelector('#editStatus').textContent='Code copied!'}catch(e){Y.querySelector('#editStatus').textContent='Select code and copy it'}};
+Y.querySelector('#rs').onclick=()=>load(cur);
+Y.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{pv.style.width=b.dataset.w==='100%'?'100%':b.dataset.w+'px';Y.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('on',x===b))});
+load(0);
+</script>
+<footer>Built as a study guide for CSS layout. Try the playground, then break things on purpose.</footer>
+</body>
+</html>
